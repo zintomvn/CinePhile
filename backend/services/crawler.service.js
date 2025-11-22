@@ -41,17 +41,28 @@ const crawlMovies = async (page = 1) => {
           content: movieData.content,
           type: movieData.type,
           status: movieData.status,
+          year: movieData.year,
+          
           thumb_url: movieData.thumb_url,
           poster_url: movieData.poster_url,
+          
+          // --- Mapping các trường mới thêm ---
           time: movieData.time,
-          year: movieData.year,
+          quality: movieData.quality,
+          lang: movieData.lang,
+          actor: movieData.actor,       // API trả về mảng
+          director: movieData.director, // API trả về mảng
+          category: movieData.category, // API trả về mảng object {id, name, slug}
+          country: movieData.country,   // API trả về mảng object {id, name, slug}
+          // -----------------------------------
+
           episodes: episodesData.map(server => ({
             server_name: server.server_name,
             items: server.server_data.map(ep => ({
               name: ep.name,
               slug: ep.slug,
               embed: ep.link_embed,
-              m3u8: ep.link_m3u8, // Đây là cái ta cần nhất
+              m3u8: ep.link_m3u8,
             })),
           })),
         };
