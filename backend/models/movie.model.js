@@ -1,69 +1,38 @@
+// backend/models/movie.model.js
 const mongoose = require("mongoose");
 
 const movieSchema = new mongoose.Schema({
-  // --- THÔNG TIN CƠ BẢN ---
-  name: { type: String, required: true, index: true }, // Tên phim (Tiếng Việt)
-  slug: { type: String, required: true, unique: true, index: true }, // Slug dùng cho URL
-  origin_name: { type: String, required: true }, // Tên gốc (Tiếng Anh/Hàn/Trung...)
-  content: { type: String }, // Nội dung mô tả phim
-  type: { type: String, required: true, index: true }, // single (lẻ), series (bộ), hoathinh, tvshows
-  status: { type: String }, // completed, ongoing
-  year: { type: Number, index: true }, // Năm phát hành (để lọc phim mới/cũ)
+  // --- CÁC TRƯỜNG CƠ BẢN ---
+  title: { type: String, required: true, index: true },
+  englishTitle: { type: String, index: true },
+  description: String,
+  poster: String,
+  backgroundImage: String,
+  type: { type: String, enum: ["movie", "series"], default: "movie" },
+  year: { type: Number, index: true },
+  duration: String,
+  quality: String,
+  country: { type: String, index: true },
+  genres: [{ type: String, index: true }],
   
-  // --- HÌNH ẢNH ---
-  thumb_url: { type: String }, // Ảnh nhỏ (thumbnail)
-  poster_url: { type: String }, // Ảnh lớn (poster)
-
-  // --- THÔNG TIN BỔ SUNG (Cái bạn đang thiếu) ---
-  time: { type: String }, // Thời lượng (VD: 45 phút/tập)
-  quality: { type: String }, // Chất lượng: HD, FHD, CAM...
-  lang: { type: String }, // Ngôn ngữ: Vietsub, Thuyết minh...
+  slug: { type: String, unique: true, index: true },
   
-  // Quan trọng: Lưu view để làm chức năng "Top Phim Xem Nhiều"
-  view: { type: Number, default: 0 }, 
-
-  // Lưu danh sách diễn viên (mảng chuỗi)
-  actor: { type: Array, default: [] }, 
+  // --- THỐNG KÊ & TRẠNG THÁI ---
+  viewCount: { type: Number, default: 0 },
+  status: { type: String, enum: ["upcoming", "ongoing", "completed"], default: "ongoing" },
   
-  // Lưu danh sách đạo diễn (mảng chuỗi)
-  director: { type: Array, default: [] },
-
-  // --- PHÂN LOẠI (Cực quan trọng để lọc) ---
-  // API trả về một mảng các object category, ta lưu y chang để dễ xử lý
-  category: [
-    {
-      id: String,
-      name: String,
-      slug: String
-    }
-  ],
+  // Series info
+  currentEpisode: String,
   
-  country: [
-    {
-      id: String,
-      name: String,
-      slug: String
-    }
-  ],
-  // -----------------------------------------
+  isNewRelease: { type: Boolean, default: false, index: true },
 
-  // --- DANH SÁCH TẬP PHIM ---
-  episodes: [
-    {
-      server_name: String,
-      items: [
-        {
-          name: String, // Tập 1, Tập 2...
-          slug: String,
-          embed: String,
-          m3u8: String, // Link streaming
-        },
-      ],
-    },
-  ],
-}, { timestamps: true }); // Tự động tạo createdAt (ngày thêm) và updatedAt (ngày cập nhật)
+  // --- RATING SYSTEM (Computed Pattern) ---
+  rating: { type: Number, default: 0, index: true },
+  totalRatings: { type: Number, default: 0 },
 
-// Tạo chỉ mục (Index) cho trường tìm kiếm text (Tên phim, Tên gốc)
-movieSchema.index({ name: 'text', origin_name: 'text' });
+}, { timestamps: true });
+
+// Index text search
+movieSchema.index({ title: 'text', englishTitle: 'text' });
 
 module.exports = mongoose.model("Movie", movieSchema);
